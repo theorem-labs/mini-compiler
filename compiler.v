@@ -18,7 +18,11 @@
 (* Correctness proof of a (very) simple compiler *)
 
 Require Import Arith.
-Require Import Omega.
+Require Import Lia.
+
+(* Until Rocq 9.0, [intuition] used [auto with *] as its solver; it now uses
+   [auto with core].  Restore the historical behaviour. *)
+Ltac intuition_solver ::= auto with *.
 
 Unset Standard Proposition Elimination Names.
 
@@ -120,12 +124,12 @@ simple induction e; simpl in |- *; intuition.
 repeat rewrite Sl_append.
 generalize (H r r' H1); intuition.
 set (s' := Sl (Sl s (C m (S r) e0)) (list1 (STO (S r)))) in *.
-assert (r' < S r). omega.
+assert (r' < S r). lia.
 generalize (H0 (S r) r' H3); intuition.
 simpl in |- *; unfold update in |- *; simpl in |- *.
 rewrite H4.
 case (cell_eq_dec (Reg r') (Reg r)); intro.
-injection e2; omega.
+injection e2; lia.
 rewrite H2; trivial.
 Qed.
 
@@ -141,7 +145,6 @@ Proof.
 simple induction e; simpl in |- *; intros.
 intuition.
 intuition.
-unfold update in |- *; simpl in |- *; intuition.
 repeat rewrite Sl_append.
 generalize (H m s s' r H1 H2).
 intros (H3, H4).
@@ -151,7 +154,7 @@ intuition.
 assert (H02 : forall v : string, s v = s'' (Reg (m v))).
 intro; unfold s'' in |- *; simpl in |- *; unfold update in |- *.
 case (cell_eq_dec (Reg (m v)) (Reg r)); intro.
-injection e2; generalize (H1 v); omega.
+injection e2; generalize (H1 v); lia.
 rewrite H2. rewrite H4. trivial.
 intuition.
 generalize (H0 m s s'' (S r) H01 H02); intuition.
@@ -164,7 +167,7 @@ apply (f_equal2 plus); trivial.
 rewrite Sl_invariant. 
 case (cell_eq_dec (Reg r) (Reg r)); intro.
 trivial.
-elim n; trivial. omega.
+elim n; trivial. lia.
 simpl in |- *.
 rewrite H7.
 unfold s'' in |- *; simpl in |- *.
@@ -172,10 +175,10 @@ rewrite H3.
 unfold update in |- *; simpl in |- *.
 rewrite Sl_invariant. 
 case (cell_eq_dec (Reg x) (Reg r)); intro.
-injection e2; omega.
+injection e2; lia.
 rewrite H4; trivial.
-omega.
-omega.
+lia.
+lia.
 Qed.
 
 
